@@ -24,11 +24,11 @@ import appConfig from './config/app.config';
       }),
     }),
     ConfigModule.forRoot({
-      /*ignoreEnvFile: false,
+      ignoreEnvFile: false,
       validationSchema: Joi.object({
         DATABASE_HOST: Joi.required(),
         DATABASE_PORT: Joi.number().default(5432),
-      }),*/
+      }),
       load: [appConfig],
     }),
     CoffeesModule,
