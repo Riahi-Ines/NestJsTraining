@@ -7,24 +7,39 @@ import {
   Patch,
   Post,
   Query,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { CoffeesService } from './coffees.service';
 import { CreateCoffeeDto } from './dto/create-coffee.dto/create-coffee.dto';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto/update-coffee.dto';
 import { PaginatioQueryDto } from 'src/common/dto/paginatio-query.dto/paginatio-query.dto';
+import { Public } from 'src/common/decorators/public.decorator';
+import { ParseIntPipe } from 'src/common/pipes/parse-int/parse-int.pipe';
+import { Protocol } from 'src/common/decorators/protocol.decorator';
+import { ApiForbiddenResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Coffees')
+@UsePipes(new ValidationPipe())
 @Controller('coffees')
 export class CoffeesController {
-  constructor(private readonly coffeesService: CoffeesService) {
-    console.log('coffees controller created');
-  }
-  @Get('flavors')
-  findAll(@Query() paginationQuery: PaginatioQueryDto) {
+  constructor(private readonly coffeesService: CoffeesService) { }
+
+  @ApiForbiddenResponse({ description: 'Forbidden.' })
+  @Public()
+  @Get()
+  async findAll(
+    @Protocol('https') protocol: string,
+    @Query() paginationQuery: PaginatioQueryDto,
+  ) {
+    console.log(protocol);
+    await new Promise((resolve) => setTimeout(resolve, 5000));
     return this.coffeesService.findAll(paginationQuery);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    console.log(id);
     return this.coffeesService.findOne(id);
   }
 
